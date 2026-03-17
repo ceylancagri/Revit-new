@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA Tjekliste — Centraltandklinikken | Projektforslag</title>
+<style>
+:root {
+  --clr-bg: #f4f5f7;
+  --clr-surface: #ffffff;
+  --clr-border: #dfe1e6;
+  --clr-text: #172b4d;
+  --clr-text-muted: #5e6c84;
+  --clr-primary: #0052cc;
+  --clr-primary-light: #deebff;
+  --clr-green: #00875a;
+  --clr-green-light: #e3fcef;
+  --clr-red: #de350b;
+  --clr-red-light: #ffebe6;
+  --clr-blue: #0065ff;
+  --clr-blue-light: #deebff;
+  --clr-gray: #97a0af;
+  --clr-gray-light: #f4f5f7;
+  --clr-orange: #ff8b00;
+  --clr-orange-light: #fff7e6;
+  --clr-header-bg: #1a2a44;
+  --clr-header-accent: #4c9aff;
+  --radius: 8px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --font: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --transition: .2s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--clr-header-bg);
+  color: #fff;
+  padding: 1.5rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.header-title h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.header-title .phase-badge {
+  display: inline-block;
+  background: var(--clr-header-accent);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 600;
+  padding: .2em .7em;
+  border-radius: 4px;
+  margin-top: .35rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.header-actions {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.header-actions button {
+  padding: .45rem .9rem;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 6px;
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+.header-actions button:hover { background: rgba(255,255,255,.2); }
+.header-actions button.btn-danger { border-color: var(--clr-red); color: #ff8f73; }
+.header-actions button.btn-danger:hover { background: var(--clr-red); color: #fff; }
+
+/* Progress overall */
+.overall-progress {
+  margin-top: 1rem;
+}
+.overall-progress .progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: .8rem;
+  margin-bottom: .3rem;
+  color: rgba(255,255,255,.8);
+}
+.progress-bar-track {
+  height: 8px;
+  background: rgba(255,255,255,.15);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--clr-green);
+  border-radius: 4px;
+  transition: width .4s ease;
+}
+
+/* ── FILTERS ── */
+.filter-bar {
+  display: flex;
+  gap: .5rem;
+  padding: 1rem 2rem;
+  background: var(--clr-surface);
+  border-bottom: 1px solid var(--clr-border);
+  flex-wrap: wrap;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+.filter-bar span { font-size: .8rem; font-weight: 600; color: var(--clr-text-muted); margin-right: .25rem; }
+.filter-btn {
+  padding: .35rem .75rem;
+  border: 1px solid var(--clr-border);
+  border-radius: 6px;
+  background: var(--clr-surface);
+  font-size: .78rem;
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--clr-text);
+}
+.filter-btn:hover { border-color: var(--clr-primary); color: var(--clr-primary); }
+.filter-btn.active { background: var(--clr-primary); color: #fff; border-color: var(--clr-primary); }
+
+/* ── MAIN CONTAINER ── */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* ── SECTIONS ── */
+.qa-section {
+  background: var(--clr-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid var(--clr-border);
+  transition: background var(--transition);
+}
+.section-header:hover { background: var(--clr-bg); }
+.section-header h2 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: .5rem; }
+.section-header h2 .section-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px; height: 28px;
+  background: var(--clr-primary);
+  color: #fff;
+  border-radius: 6px;
+  font-size: .8rem;
+}
+.section-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.section-progress-text { font-size: .8rem; color: var(--clr-text-muted); white-space: nowrap; }
+.section-progress-bar {
+  width: 120px;
+  height: 6px;
+  background: var(--clr-bg);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.section-progress-bar .fill {
+  height: 100%;
+  background: var(--clr-green);
+  border-radius: 3px;
+  transition: width .4s ease;
+}
+.chevron {
+  width: 20px; height: 20px;
+  transition: transform var(--transition);
+  color: var(--clr-text-muted);
+}
+.section-header.collapsed .chevron { transform: rotate(-90deg); }
+
+.section-body { padding: 0; }
+.section-body.hidden { display: none; }
+
+/* ── CHECKLIST ITEM ── */
+.checklist-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .75rem 1rem;
+  padding: .9rem 1.25rem;
+  border-bottom: 1px solid var(--clr-border);
+  transition: background var(--transition);
+  align-items: start;
+}
+.checklist-item:last-child { border-bottom: none; }
+.checklist-item:hover { background: #fafbfc; }
+.checklist-item.status-faerdig { background: var(--clr-green-light); }
+.checklist-item.status-problem { background: var(--clr-red-light); }
+.checklist-item.status-igang { background: var(--clr-blue-light); }
+.checklist-item.filtered-out { display: none; }
+
+.item-checkbox {
+  margin-top: 2px;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--clr-green);
+  cursor: pointer;
+}
+
+.item-content { min-width: 0; }
+.item-label {
+  font-size: .9rem;
+  font-weight: 500;
+  margin-bottom: .5rem;
+  cursor: pointer;
+}
+.item-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+}
+.item-controls select, .item-controls input[type="text"] {
+  padding: .35rem .5rem;
+  border: 1px solid var(--clr-border);
+  border-radius: 5px;
+  font-size: .78rem;
+  font-family: var(--font);
+  background: var(--clr-surface);
+  color: var(--clr-text);
+  transition: border-color var(--transition);
+}
+.item-controls select:focus, .item-controls input[type="text"]:focus {
+  outline: none;
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 2px var(--clr-primary-light);
+}
+.item-controls input[type="text"] { flex: 1; min-width: 160px; }
+.item-controls select { min-width: 110px; }
+
+/* Status dropdown coloring */
+select.status-sel option[value="ikke-startet"] { color: var(--clr-gray); }
+select.status-sel option[value="i-gang"] { color: var(--clr-blue); }
+select.status-sel option[value="faerdig"] { color: var(--clr-green); }
+select.status-sel option[value="problem"] { color: var(--clr-red); }
+select.status-sel[data-val="ikke-startet"] { border-left: 3px solid var(--clr-gray); }
+select.status-sel[data-val="i-gang"] { border-left: 3px solid var(--clr-blue); }
+select.status-sel[data-val="faerdig"] { border-left: 3px solid var(--clr-green); }
+select.status-sel[data-val="problem"] { border-left: 3px solid var(--clr-red); }
+
+/* Priority pill */
+select.priority-sel[data-val="hoej"] { border-left: 3px solid var(--clr-red); }
+select.priority-sel[data-val="normal"] { border-left: 3px solid var(--clr-orange); }
+select.priority-sel[data-val="lav"] { border-left: 3px solid var(--clr-gray); }
+
+.item-timestamp {
+  font-size: .7rem;
+  color: var(--clr-text-muted);
+  margin-top: .35rem;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .app-header { padding: 1rem; }
+  .header-top { flex-direction: column; }
+  .container { padding: 1rem; }
+  .item-controls { flex-direction: column; align-items: stretch; }
+  .item-controls select, .item-controls input[type="text"] { min-width: 0; }
+  .section-progress-bar { width: 80px; }
+  .filter-bar { padding: .75rem 1rem; }
+}
+
+/* ── PRINT ── */
+@media print {
+  .app-header { position: static; background: #fff; color: #000; box-shadow: none; border-bottom: 2px solid #000; }
+  .header-actions, .filter-bar, .progress-bar-track { display: none; }
+  .phase-badge { background: #000 !important; }
+  .qa-section { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+  .section-body.hidden { display: block !important; }
+  .checklist-item { break-inside: avoid; }
+  .item-controls select, .item-controls input[type="text"] { border: none; background: none; padding: 0; font-weight: 600; }
+  body { background: #fff; }
+  .overall-progress { display: none; }
+}
+
+/* Hidden file input */
+#import-input { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header class="app-header">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>Centraltandklinikken &mdash; QA Tjekliste</h1>
+      <div class="phase-badge">Projektforslag</div>
+    </div>
+    <div class="header-actions">
+      <button onclick="exportJSON()" title="Eksporter tjeklistedata som JSON">Eksporter JSON</button>
+      <button onclick="document.getElementById('import-input').click()" title="Importer JSON-data">Importer JSON</button>
+      <input type="file" id="import-input" accept=".json" onchange="importJSON(event)">
+      <button onclick="window.print()" title="Udskriv / Gem som PDF">Udskriv PDF</button>
+      <button class="btn-danger" onclick="resetAll()">Nulstil alt</button>
+    </div>
+  </div>
+  <div class="overall-progress">
+    <div class="progress-label">
+      <span>Samlet fremgang</span>
+      <span id="overall-pct">0 %</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="overall-bar" style="width:0%"></div>
+    </div>
+  </div>
+</header>
+
+<!-- ─── FILTERS ─── -->
+<div class="filter-bar">
+  <span>Vis:</span>
+  <button class="filter-btn active" data-filter="all">Alle</button>
+  <button class="filter-btn" data-filter="problem">Kun problemer</button>
+  <button class="filter-btn" data-filter="incomplete">Kun ufuldstndige</button>
+</div>
+
+<!-- ─── MAIN ─── -->
+<div class="container" id="app"></div>
+
+<script>
+/* ════════════════════════════════════════
+   DATA
+   ════════════════════════════════════════ */
+const SECTIONS = [
+  {
+    id: 'rum',
+    title: 'Rumtegninger (Plantegninger)',
+    items: [
+      'Alle rum er oprettet som Room-objekter i modellen',
+      'Rum har korrekt navn og nummer iht. rumnummeringssystem',
+      'Rumstemplinger (Room Tags) er placeret p\u00e5 alle plantegninger',
+      'Arealstemplinger viser korrekt bruttoareal og nettoareal',
+      'Farveplan (Color Fill Plan) for rumfunktioner er oprettet',
+      'M\u00f8bellayout er indsat i relevante rum',
+      'D\u00f8rplaceringer og slagretninger er korrekte',
+      'Rumh\u00f8jder er korrekt defineret (Upper Limit)',
+      'Rumafgr\u00e6nsninger (Room Bounding) er korrekte for alle v\u00e6gge',
+    ]
+  },
+  {
+    id: 'bygning',
+    title: 'Bygningsdelstegninger',
+    items: [
+      'Alle v\u00e6gtyper er defineret med korrekt lagopbygning',
+      'Gulvtyper er defineret med korrekt lagopbygning',
+      'Loftstyper er defineret og placeret',
+      'Snittegninger (Sections) er oprettet for alle relevante snit',
+      'Detailtegninger for samlinger og tilslutninger er oprettet',
+      'Facadetegninger (Elevations) er opdateret',
+      'Korrekte materialer er tildelt alle bygningsdele',
+      'Brandsektionering er vist korrekt',
+      'Isoleringstyper og tykkelser er korrekte',
+    ]
+  },
+  {
+    id: 'skemaer',
+    title: 'Skemaer (Schedules)',
+    items: [
+      'Rumskema med alle p\u00e5kr\u00e6vede parametre (navn, nummer, areal, funktion, gulv, v\u00e6g, loft)',
+      'D\u00f8rskema med type, dimension, brandkrav, beslag, materiale',
+      'Vindueskema med type, dimension, U-v\u00e6rdi, g-v\u00e6rdi, lydklasse',
+      'Bygningsdelsskema med typenavne, lagopbygning, U-v\u00e6rdi',
+      'Alle skemaer er placeret p\u00e5 sheets',
+    ]
+  },
+  {
+    id: 'support',
+    title: 'Underst\u00f8ttende opgaver',
+    items: [
+      'Worksets er korrekt opsat og fordelt',
+      'Sheets er oprettet med korrekt nummering og titler',
+      'Titelblok er korrekt udfyldt (projektnavn, fase, dato)',
+      'PDF-eksport er testet og kvalitetskontrolleret',
+      'IFC-eksport er testet med korrekte indstillinger',
+      'Modellen er renset for ubrugte familier og views',
+      'Koordinatsystem er verificeret',
+      'Links til andre modeller er opdaterede',
+    ]
+  }
+];
+
+const STORAGE_KEY = 'qa_centraltandklinikken_v1';
+
+/* ════════════════════════════════════════
+   STATE
+   ════════════════════════════════════════ */
+let state = loadState();
+
+function defaultItemState() {
+  return { checked: false, status: 'ikke-startet', note: '', person: '', priority: 'normal', updated: '' };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return buildFreshState();
+}
+
+function buildFreshState() {
+  const s = {};
+  SECTIONS.forEach(sec => {
+    sec.items.forEach((_, i) => {
+      s[sec.id + '_' + i] = defaultItemState();
+    });
+  });
+  return s;
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* ════════════════════════════════════════
+   RENDER
+   ════════════════════════════════════════ */
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  SECTIONS.forEach((sec, si) => {
+    const sectionEl = document.createElement('div');
+    sectionEl.className = 'qa-section';
+    sectionEl.dataset.section = sec.id;
+
+    // Header
+    const header = document.createElement('div');
+    header.className = 'section-header';
+    header.innerHTML = `
+      <h2><span class="section-num">${si+1}</span>${sec.title}</h2>
+      <div class="section-meta">
+        <span class="section-progress-text" id="spt-${sec.id}"></span>
+        <div class="section-progress-bar"><div class="fill" id="spb-${sec.id}"></div></div>
+        <svg class="chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+      </div>`;
+    header.addEventListener('click', () => {
+      header.classList.toggle('collapsed');
+      body.classList.toggle('hidden');
+    });
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'section-body';
+
+    sec.items.forEach((label, i) => {
+      const key = sec.id + '_' + i;
+      const d = state[key] || defaultItemState();
+      if (!state[key]) state[key] = d;
+
+      const row = document.createElement('div');
+      row.className = 'checklist-item';
+      row.dataset.key = key;
+      applyStatusClass(row, d.status);
+
+      row.innerHTML = `
+        <input type="checkbox" class="item-checkbox" ${d.checked ? 'checked' : ''} data-key="${key}">
+        <div class="item-content">
+          <div class="item-label">${label}</div>
+          <div class="item-controls">
+            <select class="status-sel" data-key="${key}" data-val="${d.status}">
+              <option value="ikke-startet" ${d.status==='ikke-startet'?'selected':''}>Ikke startet</option>
+              <option value="i-gang" ${d.status==='i-gang'?'selected':''}>I gang</option>
+              <option value="faerdig" ${d.status==='faerdig'?'selected':''}>F\u00e6rdig</option>
+              <option value="problem" ${d.status==='problem'?'selected':''}>Problem</option>
+            </select>
+            <select class="priority-sel" data-key="${key}" data-val="${d.priority}">
+              <option value="hoej" ${d.priority==='hoej'?'selected':''}>H\u00f8j</option>
+              <option value="normal" ${d.priority==='normal'?'selected':''}>Normal</option>
+              <option value="lav" ${d.priority==='lav'?'selected':''}>Lav</option>
+            </select>
+            <select data-key="${key}" data-field="person">
+              <option value="" ${!d.person?'selected':''}>-- Ansvarlig --</option>
+              <option value="Cagri" ${d.person==='Cagri'?'selected':''}>Cagri</option>
+              <option value="Manu" ${d.person==='Manu'?'selected':''}>Manu</option>
+              <option value="Helena" ${d.person==='Helena'?'selected':''}>Helena</option>
+            </select>
+            <input type="text" placeholder="Bem\u00e6rkning..." value="${escapeAttr(d.note)}" data-key="${key}" data-field="note">
+          </div>
+          <div class="item-timestamp">${d.updated ? 'Opdateret: ' + d.updated : ''}</div>
+        </div>`;
+      body.appendChild(row);
+    });
+
+    sectionEl.appendChild(header);
+    sectionEl.appendChild(body);
+    app.appendChild(sectionEl);
+  });
+
+  updateAllProgress();
+  applyFilter();
+}
+
+function escapeAttr(s) {
+  return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function applyStatusClass(el, status) {
+  el.classList.remove('status-faerdig','status-problem','status-igang','status-ikke-startet');
+  el.classList.add('status-' + status);
+}
+
+function now() {
+  const d = new Date();
+  return d.toLocaleDateString('da-DK') + ' ' + d.toLocaleTimeString('da-DK', {hour:'2-digit',minute:'2-digit'});
+}
+
+/* ════════════════════════════════════════
+   EVENTS (delegated)
+   ════════════════════════════════════════ */
+document.addEventListener('change', e => {
+  const key = e.target.dataset.key;
+  if (!key || !state[key]) return;
+
+  if (e.target.classList.contains('item-checkbox')) {
+    state[key].checked = e.target.checked;
+    if (e.target.checked && state[key].status === 'ikke-startet') {
+      state[key].status = 'faerdig';
+    } else if (!e.target.checked && state[key].status === 'faerdig') {
+      state[key].status = 'ikke-startet';
+    }
+  } else if (e.target.classList.contains('status-sel')) {
+    state[key].status = e.target.value;
+    e.target.dataset.val = e.target.value;
+    const chk = document.querySelector(`.item-checkbox[data-key="${key}"]`);
+    if (chk) chk.checked = (e.target.value === 'faerdig');
+    state[key].checked = (e.target.value === 'faerdig');
+  } else if (e.target.classList.contains('priority-sel')) {
+    state[key].priority = e.target.value;
+    e.target.dataset.val = e.target.value;
+  } else if (e.target.dataset.field === 'person') {
+    state[key].person = e.target.value;
+  }
+
+  state[key].updated = now();
+  saveState();
+
+  // Update row visuals
+  const row = e.target.closest('.checklist-item');
+  if (row) {
+    applyStatusClass(row, state[key].status);
+    // refresh status-sel data-val
+    const ssel = row.querySelector('.status-sel');
+    if (ssel) { ssel.value = state[key].status; ssel.dataset.val = state[key].status; }
+    const ts = row.querySelector('.item-timestamp');
+    if (ts) ts.textContent = 'Opdateret: ' + state[key].updated;
+  }
+
+  updateAllProgress();
+  applyFilter();
+});
+
+document.addEventListener('input', e => {
+  const key = e.target.dataset.key;
+  if (!key || !state[key]) return;
+  if (e.target.dataset.field === 'note') {
+    state[key].note = e.target.value;
+    state[key].updated = now();
+    saveState();
+    const ts = e.target.closest('.checklist-item')?.querySelector('.item-timestamp');
+    if (ts) ts.textContent = 'Opdateret: ' + state[key].updated;
+  }
+});
+
+/* ════════════════════════════════════════
+   PROGRESS
+   ════════════════════════════════════════ */
+function updateAllProgress() {
+  let totalDone = 0, totalAll = 0;
+
+  SECTIONS.forEach(sec => {
+    let done = 0;
+    sec.items.forEach((_, i) => {
+      const d = state[sec.id + '_' + i];
+      if (d && d.status === 'faerdig') done++;
+    });
+    const pct = sec.items.length ? Math.round(done / sec.items.length * 100) : 0;
+    const spt = document.getElementById('spt-' + sec.id);
+    const spb = document.getElementById('spb-' + sec.id);
+    if (spt) spt.textContent = `${done}/${sec.items.length} (${pct} %)`;
+    if (spb) spb.style.width = pct + '%';
+    totalDone += done;
+    totalAll += sec.items.length;
+  });
+
+  const overallPct = totalAll ? Math.round(totalDone / totalAll * 100) : 0;
+  document.getElementById('overall-pct').textContent = overallPct + ' %';
+  document.getElementById('overall-bar').style.width = overallPct + '%';
+}
+
+/* ════════════════════════════════════════
+   FILTERS
+   ════════════════════════════════════════ */
+let activeFilter = 'all';
+
+document.querySelector('.filter-bar').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.filter;
+  applyFilter();
+});
+
+function applyFilter() {
+  document.querySelectorAll('.checklist-item').forEach(row => {
+    const key = row.dataset.key;
+    const d = state[key];
+    let show = true;
+    if (activeFilter === 'problem') {
+      show = d && d.status === 'problem';
+    } else if (activeFilter === 'incomplete') {
+      show = d && d.status !== 'faerdig';
+    }
+    row.classList.toggle('filtered-out', !show);
+  });
+}
+
+/* ════════════════════════════════════════
+   EXPORT / IMPORT / RESET
+   ════════════════════════════════════════ */
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'qa-centraltandklinikken-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (typeof imported !== 'object') throw new Error('Ugyldigt format');
+      state = Object.assign(buildFreshState(), imported);
+      saveState();
+      render();
+    } catch(err) {
+      alert('Kunne ikke importere filen: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function resetAll() {
+  if (!confirm('Er du sikker p\u00e5, at du vil nulstille hele tjeklisten? Alle data g\u00e5r tabt.')) return;
+  state = buildFreshState();
+  saveState();
+  render();
+}
+
+/* ════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════ */
+render();
+</script>
+</body>
+</html>
